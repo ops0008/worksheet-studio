@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو أوراق العمل التعليمية — النسخة الاحترافية</title>
+  <meta name="description" content="منصة محلية متكاملة بنظام RTL لتصميم وتحرير وتصدير أوراق العمل الدراسية بمقاس A4 مع حفظ المشاريع في IndexedDB ومحرر المعادلات والرموز العلمية." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1B3D' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&family=Tajawal:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- الشريط العلوي الرئيسي -->
+  <header class="top-navbar no-print">
+    <div class="nav-brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="studio-title">استوديو أوراق العمل</h1>
+        <span class="save-indicator" id="save-indicator">محفوظ تلقائياً</span>
+      </div>
+    </div>
+
+    <!-- القائمة الرئيسية: المشاريع، القوالب، المكتبة، التصدير -->
+    <nav class="main-nav" aria-label="القائمة الرئيسية">
+      <button type="button" class="nav-tab active" data-nav="editor">منطقة التحرير</button>
+      <button type="button" class="nav-tab" data-nav="projects">المشاريع</button>
+      <button type="button" class="nav-tab" data-nav="templates">القوالب</button>
+      <button type="button" class="nav-tab" data-nav="library">المكتبة</button>
+      <button type="button" class="nav-tab" data-nav="export">التصدير</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" id="ai-open-btn" class="btn-accent" title="توليد الأسئلة بالذكاء الاصطناعي">
+        <span>✨ مساعد AI</span>
+      </button>
+      <button type="button" id="quick-print-btn" class="btn-secondary-nav" title="طباعة أو حفظ PDF">
+        <span>طباعة A4</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- هيكل الاستوديو ثلاثي الأعمدة -->
+  <div class="studio-layout">
+    <!-- العمود الأيمن: إعدادات الصفحة والترويسة وإدارة الأسئلة -->
+    <aside class="sidebar-right no-print" aria-label="إعدادات الصفحة والتحرير">
+      <!-- لوحة الإعدادات الأساسية -->
+      <div class="sidebar-section">
+        <h2 class="section-heading">بنية الصفحة (A4)</h2>
+        <div class="segmented-control" role="group" aria-label="عدد الأعمدة">
+          <button type="button" class="seg-btn active" data-cols="1">عمود واحد</button>
+          <button type="button" class="seg-btn" data-cols="2">عمودان</button>
+        </div>
+
+        <div class="control-row-2">
+          <div class="field-group">
+            <label for="start-number">ترقيم البداية</label>
+            <input type="number" id="start-number" min="1" max="99" value="1" />
+          </div>
+          <div class="field-group">
+            <label for="spacing-select">التباعد</label>
+            <select id="spacing-select">
+              <option value="compact">ضيق</option>
+              <option value="normal" selected>قياسي (1.9)</option>
+              <option value="relaxed">واسع</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-heading">بيانات الترويسة</h2>
+        <div class="field-group">
+          <label for="worksheet-title">العنوان الرئيسي (26px)</label>
+          <input type="text" id="worksheet-title" value="ورقة عمل: التمثيل الضوئي وتنفس النبات" />
+        </div>
+        <div class="control-row-2">
+          <div class="field-group">
+            <label for="subject-name">المادة</label>
+            <input type="text" id="subject-name" value="العلوم العامة" />
+          </div>
+          <div class="field-group">
+            <label for="grade-name">الصف</label>
+            <input type="text" id="grade-name" value="الصف السابع" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="school-name">اسم المدرسة / المعلم (اختياري)</label>
+          <input type="text" id="school-name" value="أكاديمية التميز التعليمية" />
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2 class="section-heading">التحكم في الإجابات والورقة</h2>
+        <label class="toggle-row">
+          <input type="checkbox" id="opt-student-meta" checked />
+          <span>حقول اسم الطالب والتاريخ</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="opt-answer-lines" checked />
+          <span>أسطر كتابة الإجابة للأسئلة المقالية</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="opt-show-answer-key" checked />
+          <span>تضمين نموذج الإجابة (الصفحة الثانية)</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="opt-auto-extract" checked />
+          <span>تحويل الجمل والتعريفات الحرة تلقائياً</span>
+        </label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-header-inline">
+          <h2 class="section-heading">استيراد نص دراسي سريع</h2>
+          <button type="button" id="load-sample-btn" class="link-btn">مثال شامل</button>
+        </div>
+        <textarea id="study-text" rows="6" placeholder="ألصق نص الدرس أو الأسئلة هنا لتحويلها فوراً..."></textarea>
+        <div class="btn-row-2">
+          <button type="button" id="parse-replace-btn" class="btn-primary-sm">تحويل واستبدال</button>
+          <button type="button" id="parse-append-btn" class="btn-outline-sm">إضافة للأسئلة</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- المنطقة الوسطى: منطقة التحرير + معاينة A4 الحية -->
+    <main class="workspace-center">
+      <!-- شريط أدوات التحرير والرموز -->
+      <div class="workspace-toolbar no-print">
+        <div class="toolbar-group">
+          <button type="button" id="add-question-btn" class="tool-btn">+ سؤال جديد</button>
+          <button type="button" id="open-math-btn" class="tool-btn">∑ معادلات ورموز</button>
+          <button type="button" id="open-diagram-btn" class="tool-btn">△ رسوم توضيحية</button>
+          <button type="button" id="save-project-btn" class="tool-btn">💾 حفظ في المشاريع</button>
+        </div>
+        <div class="toolbar-stats">
+          <span>الأسئلة: <strong id="stat-questions">٠</strong></span>
+          <span>الصفحات: <strong id="stat-pages">٢</strong></span>
+        </div>
+      </div>
+
+      <!-- منطقة معاينة A4 -->
+      <div class="preview-scroll" id="preview-scroll">
+        <div class="sheets-stack" id="sheets-stack">
+          <!-- سيتم توليد صفحات A4 ديناميكياً هنا لمنع القص والتداخل -->
+        </div>
+      </div>
+    </main>
+
+    <!-- العمود الأيسر: محرر الأسئلة التفاعلي والقوالب والتصدير -->
+    <aside class="sidebar-left no-print" aria-label="محرر الأسئلة والقوالب">
+      <!-- عرض القوالب السريع -->
+      <div class="sidebar-section">
+        <h2 class="section-heading">القالب والنمط</h2>
+        <div class="template-grid" id="template-grid">
+          <button type="button" class="tpl-card active" data-tpl="classic">
+            <span class="tpl-swatch tpl-classic"></span>
+            <span>كلاسيك (موفر للحبر)</span>
+          </button>
+          <button type="button" class="tpl-card" data-tpl="modern">
+            <span class="tpl-swatch tpl-modern"></span>
+            <span>عصري (ترويسة ملونة)</span>
+          </button>
+          <button type="button" class="tpl-card" data-tpl="blocks">
+            <span class="tpl-swatch tpl-blocks"></span>
+            <span>كتل منظمة</span>
+          </button>
+          <button type="button" class="tpl-card" data-tpl="exam">
+            <span class="tpl-swatch tpl-exam"></span>
+            <span>نموذج اختبار رسمي</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- قائمة الأسئلة القابلة للتعديل والترتيب -->
+      <div class="sidebar-section questions-manager-section">
+        <div class="section-header-inline">
+          <h2 class="section-heading">إدارة الأسئلة</h2>
+          <button type="button" id="clear-questions-btn" class="link-btn danger-text">مسح الكل</button>
+        </div>
+        <div class="questions-editor-list" id="questions-editor-list">
+          <!-- بطاقات تحرير الأسئلة -->
+        </div>
+      </div>
+
+      <!-- أزرار التصدير السفلية -->
+      <div class="export-dock">
+        <button type="button" id="export-pdf-btn" class="export-btn export-pdf">PDF / طباعة</button>
+        <button type="button" id="export-word-btn" class="export-btn export-word">Word (.doc)</button>
+        <button type="button" id="export-json-btn" class="export-btn export-json">JSON</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- النوافذ المنبثقة (Modals) للمشاريع والمكتبة والمعادلات والرسوم وAI والتصدير -->
+  <div class="modal-backdrop hidden no-print" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modal-card">
+      <header class="modal-header">
+        <h3 id="modal-title">عنوان النافذة</h3>
+        <button type="button" id="modal-close-btn" class="icon-close-btn" aria-label="إغلاق">✕</button>
+      </header>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
