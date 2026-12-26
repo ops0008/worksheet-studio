@@ -1173,6 +1173,60 @@
   document.getElementById('open-diagram-btn').addEventListener('click', openDiagramsModal);
   document.getElementById('ai-open-btn').addEventListener('click', openAiModal);
   document.getElementById('save-project-btn').addEventListener('click', openProjectsModal);
+  document.getElementById('file-transfer-btn').addEventListener('click', () => {
+    openModal(
+      'تحميل أو استيراد ملف',
+      `
+      <div style="display:grid; gap:12px;">
+        <div class="options-card">
+          <div class="options-title">رفع / استيراد ملف من جهازك</div>
+          <p class="helper-hint" style="margin-bottom:8px;">اختر ملف نصي (.txt / .md) لتحويله إلى أسئلة، أو ملف مشروع (.json) لاستعادته.</p>
+          <label class="btn-primary-sm" style="display:inline-block; text-align:center; cursor:pointer; padding:10px;">
+            📂 اختيار ملف من الجهاز
+            <input type="file" id="transfer-upload-input" accept=".txt,.md,.json" style="display:none;" />
+          </label>
+        </div>
+        <div class="options-card">
+          <div class="options-title">تنزيل ورقة العمل الحالية</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+            <button type="button" id="t-dl-pdf" class="export-btn export-pdf">PDF / طباعة</button>
+            <button type="button" id="t-dl-word" class="export-btn export-word">Word (.doc)</button>
+            <button type="button" id="t-dl-json" class="export-btn export-json">JSON</button>
+          </div>
+        </div>
+      </div>
+      `,
+      (body) => {
+        body.querySelector('#transfer-upload-input').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const content = String(reader.result || '');
+            if (file.name.toLowerCase().endsWith('.json')) {
+              try {
+                Object.assign(state, JSON.parse(content));
+                syncInputsFromState();
+                renderAll();
+                closeModal();
+              } catch {
+                alert('ملف JSON غير صالح.');
+              }
+            } else {
+              studyTextInput.value = content;
+              state.questions = parseStudyText(content, { autoExtract: state.autoExtract });
+              renderAll();
+              closeModal();
+            }
+          };
+          reader.readAsText(file);
+        });
+        body.querySelector('#t-dl-pdf').addEventListener('click', () => { closeModal(); window.print(); });
+        body.querySelector('#t-dl-word').addEventListener('click', () => { exportToWord(); closeModal(); });
+        body.querySelector('#t-dl-json').addEventListener('click', () => { exportToJson(); closeModal(); });
+      }
+    );
+  });
 
   document.getElementById('quick-print-btn').addEventListener('click', () => window.print());
   document.getElementById('export-pdf-btn').addEventListener('click', () => window.print());
